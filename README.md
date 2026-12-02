@@ -102,25 +102,25 @@ Choose from the options below to install spatialbatch:
 
 1. Add the latest release of `spatialbatch` from [PyPI][] to your `uv` project:
 
-   ```bash
-   uv add spatialbatch
-   ```
+    ```bash
+    uv add spatialbatch
+    ```
 
 1. Install the latest release into a [standard virtual environment][venv]:
 
-   ```bash
-   (after activating your venv)
-   pip install spatialbatch
-   ```
+    ```bash
+    (after activating your venv)
+    pip install spatialbatch
+    ```
 
-   To get a pre-release (e.g. a release candidate) once a final release exists,
-   use `pip install --pre spatialbatch` (or `uv add --prerelease allow spatialbatch`).
+    To get a pre-release (e.g. a release candidate) once a final release exists,
+    use `pip install --pre spatialbatch` (or `uv add --prerelease allow spatialbatch`).
 
 1. Install the latest development version:
 
-   ```bash
-   pip install git+https://github.com/rushin682/spatialbatch.git  # (or `uv add`)
-   ```
+    ```bash
+    pip install git+https://github.com/rushin682/spatialbatch.git  # (or `uv add`)
+    ```
 
 ## Release notes
 
