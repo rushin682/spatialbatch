@@ -125,3 +125,19 @@ def test_errors(synthetic, make, tmp_path):
     with pytest.raises(ValueError, match="same modalities"):
         loader.add_sdata(three_channels, **KW)
     assert loader.n_obs == 200  # the failed add left the loader untouched
+
+
+def test_an_empty_loader_refuses_to_iterate():
+    with pytest.raises(ValueError, match="Number of datasets"):
+        next(iter(_loader(batch_size=4, chunk_size=4, preload_nchunks=1)))
+
+
+def test_a_refused_dataset_leaves_the_loader_unchanged(synthetic, make, tmp_path):
+    sdata, _ = synthetic
+    loader = _loader(batch_size=10, chunk_size=10, preload_nchunks=2).add_sdata(sdata, **KW)
+    other, _ = make(tmp_path / "b.zarr", n_cells=150, seed=1, n_genes=7)  # another number of genes
+    with pytest.raises(ValueError):
+        loader.add_sdata(other, **KW)
+    assert loader.n_obs == 200
+    assert len(loader._items) == 1
+    assert sum(len(b["index"]) for b in loader) == 200
