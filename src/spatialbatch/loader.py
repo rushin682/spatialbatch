@@ -342,7 +342,7 @@ class Loader(AnnbatchLoader):
                 raise ValueError(f"All datasets must have the same tile size: expected {self._tile_hw}, got {hw}.")
             if (item.coords is None) != (self._items[0].coords is None):
                 raise ValueError("Either all or none of the datasets must have `obsm['spatial']`.")
-        self._add_dataset_unchecked(X, obs, var)
+        AnnbatchLoader.add_dataset(self, X, obs, var)  # public in every annbatch; ours is switched off below
         self._signature, self._tile_hw = signature, hw
         self._items.append(item)
 
@@ -486,6 +486,8 @@ class Loader(AnnbatchLoader):
         x, pixels = await asyncio.gather(
             self._index_datasets(dataset_index_to_rows), self._index_pixels(dataset_index_to_rows)
         )
+        if isinstance(x, dict):  # annbatch >= 0.4 returns one buffer per element; spatialbatch adds only X
+            (x,) = x.values()
         return x, pixels
 
     def _maybe_accumulate_coords(self, dataset_index_to_rows: OrderedDict[int, np.ndarray]) -> np.ndarray | None:
@@ -495,7 +497,8 @@ class Loader(AnnbatchLoader):
         return np.concatenate([c[rows] for c, rows in zip(coords, dataset_index_to_rows.values(), strict=True)])
 
     def _iter(self) -> Iterator[SpatialLoaderOutput]:  # type: ignore[override]
-        check_lt_1([len(self._train_datasets), self.n_obs], ["Number of datasets", "Number of observations"])
+        check_lt_1([len(self._train_datasets)], ["Number of datasets"])  # annbatch >= 0.4: n_obs fails when empty
+        check_lt_1([self.n_obs], ["Number of observations"])
         is_sparse = not issubclass(self.dataset_type, zarr.Array)
         positions = np.empty(0, dtype=np.intp)
         for load_request in self._batch_sampler.sample(self.n_obs):

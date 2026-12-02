@@ -46,7 +46,14 @@ def reference_tile(image: np.ndarray, cx: float, cy: float, size: int = TILE) ->
 
 
 def make_sdata(
-    path: Path, *, n_cells: int = 200, seed: int = 0, shape: tuple[int, int] = (300, 340), radius=3.0, channels: int = 1
+    path: Path,
+    *,
+    n_cells: int = 200,
+    seed: int = 0,
+    shape: tuple[int, int] = (300, 340),
+    radius=3.0,
+    channels: int = 1,
+    n_genes: int = 20,
 ):
     """Write (and read back) a SpatialData with the layout of a Xenium store. Returns it with its raw arrays."""
     import anndata as ad
@@ -71,7 +78,7 @@ def make_sdata(
         transformations={"global": Scale([SCALE, SCALE], axes=("x", "y"))},
     )
     adata = ad.AnnData(
-        sp.random(n_cells, 20, density=0.3, format="csr", dtype=np.float32, random_state=seed),
+        sp.random(n_cells, n_genes, density=0.3, format="csr", dtype=np.float32, random_state=seed),
         obs=pd.DataFrame(
             {"instance_id": ids, "region": pd.Categorical(["cells"] * n_cells), "label": np.arange(n_cells) + 1},
             index=ids,
